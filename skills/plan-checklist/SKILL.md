@@ -4,7 +4,8 @@ disable-model-invocation: true
 description: >
   Turn a plan, or the open work of the current conversation, into a persistent
   checklist file in the relevant project directory, or resume work from an
-  existing checklist file. Use when the user runs /plan-checklist, says "save
+  existing checklist file. Use when the user selects the plan-checklist skill
+  in ChatGPT or Codex, runs /plan-checklist in Claude, says "save
   this plan as a checklist", "checklist this plan", "checklist what is left" or
   "checklist this", or points to a `*-checklist.md` file and wants to continue
   it.
@@ -18,31 +19,31 @@ work on it can span multiple separate sessions. Manual only — the user runs th
 they want it; do not run it automatically after a plan is approved or after
 work is discussed.
 
-Two modes. Decide which one applies from `$ARGUMENTS` and conversation context.
+Two modes. Decide which one applies from the user’s request and conversation context.
 
 ## Mode A — Create a checklist (from a plan, or in general from the conversation)
 
 Use this when there is work to save. There are two sources:
 
-- **Plan:** a plan just approved via `ExitPlanMode` in this session, or a plan
+- **Plan:** a plan the user approved in this session, or a plan
   the user describes/pastes now.
 - **General (no plan):** the current conversation. Typical cases are an
   investigation or fix that is partly done, a list of things still left, or
   an ad-hoc task list the user gave. No approved plan is needed.
 
 1. Get the content, in this order:
-   - If `$ARGUMENTS` names a plan, a file, or a scope (for example "what is
+   - If the user names a plan, a file, or a scope (for example "what is
      left on the login fix"), use that.
    - Otherwise, if a plan was approved in this session, use the most recent one.
    - Otherwise, build it from the conversation: the work still open, the
      decisions still pending, and the checks still to do. List finished
      milestones as checked items (`- [x]`) so a future session sees the state.
-   If the conversation holds several unrelated threads and `$ARGUMENTS` does
+   If the conversation holds several unrelated threads and the user does
    not pick one, ask the user which one to save. If there is nothing to save,
    say so.
 2. Derive a short kebab-case slug from the task/title (3-6 words).
 3. Pick the directory for the file, in this order:
-   - A directory the user gave in `$ARGUMENTS`. Use it as given.
+   - A directory the user specified. Use it as given.
    - Otherwise, the project directory the work is in (for example
      `~/code/my-service`). Use it only when it is clear
      from the plan or conversation.
@@ -52,7 +53,9 @@ Use this when there is work to save. There are two sources:
    Then check `<dir>/<slug>-checklist.md`. If it already exists, ask before
    overwriting — the user may want a new file instead (append a date suffix)
    or to resume the existing one (switch to Mode B).
-4. Write the file with this structure:
+4. If the current mode does not allow file writes, show the proposed checklist
+   path. Ask the user to invoke the skill again in a mode that allows writes.
+   Otherwise, write the file with this structure:
 
    ```markdown
    # <Title>
@@ -87,7 +90,7 @@ Use this when there is work to save. There are two sources:
    Number every step. Add `(after: N)` when a step needs earlier steps to be
    done first. Add `(parallel)` when a step can run at the same time as
    others. A step with no marker follows the previous step in order.
-   Take the Ticket value from the plan, the conversation, or `$ARGUMENTS`.
+   Take the Ticket value from the plan, the conversation, or the user’s request.
    Never invent one.
 
    Keep each step concrete: file paths, function/module names, service names —

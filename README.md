@@ -1,6 +1,6 @@
 # plan-checklist
 
-A Claude skill. It saves a plan, or the open work of a conversation, as a markdown checklist in your project. Later, in a new session, it resumes work from that file.
+A skill for ChatGPT and Claude that saves plans as Markdown checklists and resumes work in later sessions.
 
 Use it when work spans more than one session. The checklist keeps the context, the finished steps, and the next step. You do not need to explain the task again.
 
@@ -9,7 +9,7 @@ Use it when work spans more than one session. The checklist keeps the context, t
 **Mode A: create a checklist.** The skill reads one of these sources, in this order:
 
 1. A plan or scope you name in the arguments.
-2. The plan you approved in this session (via `ExitPlanMode`).
+2. The plan you approved in this session. If the skill cannot find it, name the plan or provide its text.
 3. The open work of the current conversation. Finished milestones appear as checked items.
 
 It writes `<slug>-checklist.md` in your project directory. The file has a title, metadata, a short context section, numbered steps, and a notes section.
@@ -29,7 +29,7 @@ It writes `<slug>-checklist.md` in your project directory. The file has a title,
 - Optional phase headings kept from the original plan.
 - Metadata: created date, source, source project, ticket (only if you give one), status.
 - Safe by design:
-  - Manual only (`disable-model-invocation: true`). It never runs on its own.
+  - Run the skill explicitly when you want to save or resume a checklist.
   - Asks before it overwrites an existing checklist.
   - Asks which directory to use when it is not clear. It does not guess.
   - Never copies secrets or personal data into the file.
@@ -40,7 +40,9 @@ See [examples/example-checklist.md](examples/example-checklist.md) for sample ou
 
 ## Install
 
-### Option 1: copy the skill (personal use)
+### Claude
+
+#### Option 1: copy the skill (personal use)
 
 ```bash
 git clone https://github.com/humblefool-2/plan-checklist.git
@@ -50,7 +52,7 @@ cp -r plan-checklist/skills/plan-checklist ~/.claude/skills/
 
 For one project only, copy it to `<project>/.claude/skills/` instead.
 
-### Option 2: install as a plugin
+#### Option 2: install as a plugin
 
 ```
 /plugin marketplace add humblefool-2/plan-checklist
@@ -59,7 +61,21 @@ For one project only, copy it to `<project>/.claude/skills/` instead.
 
 Restart Claude or Claude Code after you install.
 
+### ChatGPT
+
+In ChatGPT Work, open **Plugins → Skills** and upload the skill from `skills/plan-checklist/`. For a local Codex project, copy that folder into the project's `.agents/skills/` directory.
+
+You can also attach `SKILL.md` and ask ChatGPT to follow it. If the chat cannot write to your project, ask for the Markdown output and save it yourself.
+
 ## Usage
+
+Select `plan-checklist` from the skill picker where available, or use the shortcut for your client:
+
+- ChatGPT Work: `@plan-checklist`
+- Codex: `$plan-checklist`
+- Claude: `/plan-checklist`
+
+Ask to “Save the approved plan as a checklist.” To resume, name the checklist file or attach it to the chat. All clients use the same Markdown format. The examples below use Claude syntax.
 
 Create a checklist from the plan you just approved:
 
@@ -136,6 +152,10 @@ skills/
 examples/
   example-checklist.md  sample output
 ```
+
+## Feedback and contributions
+
+If you find an issue using this skill with ChatGPT, Claude, or another model, feel free to [open an issue](https://github.com/humblefool-2/plan-checklist/issues) or contribute a fix.
 
 ## License
 
